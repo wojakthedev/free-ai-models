@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI Directory</title>
+<meta name="description" content="Every free AI model in one place: uncensored, text, coding, image, video and audio. Curated by @wojakthedev and @beingsalluu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f0; --bg2:#ffffff; --fg:#0c0c0c; --muted:#5d5d58; --line:#d9d9d2; --chip:#ebebe5;
+  --accent:#00a86b; --accent-fg:#ffffff; --warn:#c2410c; --shadow:0 1px 0 rgba(0,0,0,.04);
+  --grid:rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#090909; --bg2:#121212; --fg:#f2f2ee; --muted:#9a9a93; --line:#262626; --chip:#1b1b1b;
+    --accent:#3dff9a; --accent-fg:#050505; --warn:#ffb070; --shadow:none; --grid:rgba(255,255,255,.04);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#090909; --bg2:#121212; --fg:#f2f2ee; --muted:#9a9a93; --line:#262626; --chip:#1b1b1b;
+  --accent:#3dff9a; --accent-fg:#050505; --warn:#ffb070; --shadow:none; --grid:rgba(255,255,255,.04);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:inherit;font-size:13px;font-weight:500;padding:11px 16px;border-radius:10px;
+  border:1px solid var(--line);background:var(--bg2);color:var(--fg);text-decoration:none;cursor:pointer;
+  transition:transform .12s, background .15s, border-color .15s;
+}
+.btn:hover{border-color:var(--fg)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.accent{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.xicon{width:14px;height:14px;fill:currentColor;flex:none}
+
+/* ---------- GATE ---------- */
+body.locked{overflow:hidden}
+body.locked .site{filter:blur(10px);pointer-events:none;user-select:none}
+.gate{
+  position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(4px);
+  transition:opacity .35s;
+}
+.gate.hide{opacity:0;pointer-events:none}
+.gate-card{
+  width:100%;max-width:440px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;
+  padding:26px 22px 20px;text-align:center;position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,.35);
+}
+.gate-card::before{
+  content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;pointer-events:none;
+  background:repeating-linear-gradient(135deg,var(--line) 0 6px,transparent 6px 12px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+}
+.avatars{display:flex;justify-content:center;margin-bottom:12px}
+.av{
+  width:64px;height:64px;border-radius:50%;border:3px solid var(--bg2);background:var(--chip);
+  display:grid;place-items:center;font:700 22px "Space Grotesk",sans-serif;overflow:hidden;position:relative
+}
+.av + .av{margin-left:-14px}
+.av img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.gate h2{font-size:26px;margin:6px 0 6px}
+.gate p{color:var(--muted);font-size:13px;margin:0 0 18px}
+.gate p b{color:var(--fg)}
+.follow-row{
+  display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border:1px solid var(--line);
+  border-radius:12px;margin-bottom:10px;text-align:left;transition:border-color .2s
+}
+.follow-row.done{border-color:var(--accent)}
+.follow-row .who{flex:1;min-width:0}
+.follow-row .who b{display:block;font-size:14px}
+.follow-row .who span{font-size:11px;color:var(--muted)}
+.follow-row .state{font-size:11px;color:var(--muted)}
+.follow-row.done .btn{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.progress{height:4px;background:var(--chip);border-radius:4px;overflow:hidden;margin:14px 0}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.gate .unlock{width:100%;padding:13px}
+.gate small{display:block;margin-top:12px;font-size:11px;color:var(--muted)}
+
+/* ---------- HEADER ---------- */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px "Space Grotesk",sans-serif}
+.logo .dot{width:12px;height:12px;border-radius:3px;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+.count{font-size:11px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+nav.main{display:flex;gap:4px;margin-left:auto}
+nav.main a{font-size:12px;text-decoration:none;padding:7px 10px;border-radius:8px;color:var(--muted)}
+nav.main a:hover{color:var(--fg);background:var(--chip)}
+.theme{border:1px solid var(--line);background:var(--bg2);color:var(--fg);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px}
+@media (max-width:820px){nav.main{display:none}.bar{justify-content:space-between}.theme{margin-left:auto}}
+
+/* ---------- HERO ---------- */
+.hero{padding:64px 16px 36px}
+.hero h1{font-size:clamp(40px,8vw,88px);line-height:.95;margin:14px 0 18px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{max-width:640px;color:var(--muted);font-size:15px}
+.curators{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.curator{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);text-decoration:none;font-size:13px}
+.curator .av{width:30px;height:30px;border-width:0;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;background:var(--bg2);margin-top:30px;overflow:hidden}
+.stats div{padding:16px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:700 28px "Space Grotesk",sans-serif}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+.marquee{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;background:var(--fg);color:var(--bg);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.marquee div{display:inline-block;padding:10px 0;animation:mq 40s linear infinite}
+.marquee span{margin:0 18px}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee div{animation:none}}
+
+section{padding:56px 0}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sec-head h2{font-size:clamp(28px,4.5vw,42px)}
+
+/* ---------- FEATURED ---------- */
+.featured{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:900px){.featured{grid-template-columns:1fr}}
+.feat{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.feat .num{font:700 56px "Space Grotesk",sans-serif;color:var(--chip);position:absolute;right:14px;top:4px;line-height:1}
+.feat h3{font-size:22px;position:relative}
+.feat p{margin:0;color:var(--muted);font-size:13px;flex:1}
+
+/* ---------- DIRECTORY ---------- */
+.controls{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:0 14px}
+.search input{flex:1;border:0;background:transparent;color:var(--fg);font:inherit;padding:13px 0;outline:none;min-width:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);padding:7px 12px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip span{color:var(--muted);font-size:11px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip[aria-pressed="true"] span{color:var(--bg);opacity:.7}
+.showing{font-size:12px;color:var(--muted);margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--fg);transform:translateY(-2px)}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{font-size:19px}
+.card p{margin:0;font-size:13px;color:var(--muted);flex:1}
+.tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:6px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.free{background:var(--accent);color:var(--accent-fg)}
+.tag.uncensored{background:var(--warn);color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta .tag{text-transform:none;letter-spacing:0}
+.card .row{display:flex;gap:8px}
+.card .row .btn{flex:1;padding:9px 10px;font-size:12px}
+.limit{font-size:12px;border-top:1px dashed var(--line);padding-top:10px}
+.empty{padding:40px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+
+/* ---------- GUIDE ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.panel{display:none;border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:22px}
+.panel.on{display:block}
+.panel h3{font-size:22px;margin-bottom:6px}
+.panel > p{color:var(--muted);margin:0 0 18px;font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px}
+.step b{display:block;color:var(--accent);font-size:11px;letter-spacing:.12em;margin-bottom:6px}
+.step p{margin:0;font-size:13px}
+pre{position:relative;background:#0b0b0b;color:#e6e6e6;border:1px solid #222;border-radius:12px;padding:16px;overflow:auto;font-size:12.5px;margin:0 0 14px}
+pre .copy{position:absolute;top:8px;right:8px;font:inherit;font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid #333;background:#161616;color:#ccc;cursor:pointer}
+code{font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500}
+.tablewrap{overflow-x:auto;margin-bottom:14px}
+.note{font-size:12px;color:var(--muted);border-left:3px solid var(--accent);padding:6px 12px;margin:0}
+
+/* ---------- FAQ ---------- */
+details{border:1px solid var(--line);background:var(--bg2);border-radius:12px;margin-bottom:8px}
+summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"–"}
+details > div{padding:0 16px 16px;color:var(--muted);font-size:13px}
+
+footer{border-top:1px solid var(--line);padding:30px 0 50px;font-size:12px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer a{text-decoration:none;color:var(--fg)}
+</style>
+</head>
+<body class="locked">
+
+<!-- ================= GATE ================= -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="avatars">
+      <div class="av">W<img src="https://unavatar.io/x/wojakthedev" alt="" onerror="this.remove()"></div>
+      <div class="av">S<img src="https://unavatar.io/x/beingsalluu" alt="" onerror="this.remove()"></div>
+    </div>
+    <div class="label">Free AI · Wojak × Sallu</div>
+    <h2 id="gateTitle">Follow to unlock</h2>
+    <p>Follow <b>@wojakthedev</b> and <b>@beingsalluu</b> on X to unlock the full free AI directory and model guide.</p>
+
+    <div class="follow-row" data-user="wojakthedev">
+      <div class="av" style="width:40px;height:40px;border:0;font-size:15px">W<img src="https://unavatar.io/x/wojakthedev" alt="" onerror="this.remove()"></div>
+      <div class="who"><b>Wojak</b><span>@wojakthedev</span></div>
+      <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/follow?screen_name=wojakthedev">
+        <svg class="xicon" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span class="lbl">Follow</span>
+      </a>
+    </div>
+
+    <div class="follow-row" data-user="beingsalluu">
+      <div class="av" style="width:40px;height:40px;border:0;font-size:15px">S<img src="https://unavatar.io/x/beingsalluu" alt="" onerror="this.remove()"></div>
+      <div class="who"><b>Sallu</b><span>@beingsalluu</span></div>
+      <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/follow?screen_name=beingsalluu">
+        <svg class="xicon" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span class="lbl">Follow</span>
+      </a>
+    </div>
+
+    <div class="progress"><i id="prog"></i></div>
+    <button class="btn primary unlock" id="unlock" disabled>🔒 Follow both to unlock</button>
+    <small id="gateHint">Tap Follow on both accounts, then open the site.</small>
+  </div>
+</div>
+
+<!-- ================= SITE ================= -->
+<div class="site" id="site">
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#"><span class="dot"></span>Free AI</a>
+    <span class="count" id="modelCount">0 MODELS</span>
+    <nav class="main">
+      <a href="#featured">Featured</a>
+      <a href="#directory">Directory</a>
+      <a href="#guide">Model Guide</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button class="theme" id="themeBtn" aria-label="Toggle color theme">◐</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="label">01 / Curated by Wojak &amp; Sallu</div>
+    <h1>Every free AI.<br><em>One directory.</em></h1>
+    <p class="lead">Uncensored chat, text, coding, image, video and audio models you can use for free: free web apps, free API tiers, and open weights you run on your own PC. Every link goes straight to the source.</p>
+    <div class="curators">
+      <a class="curator" href="https://x.com/wojakthedev" target="_blank" rel="noopener"><span class="av">W<img src="https://unavatar.io/x/wojakthedev" alt="" onerror="this.remove()"></span>@wojakthedev</a>
+      <a class="curator" href="https://x.com/beingsalluu" target="_blank" rel="noopener"><span class="av">S<img src="https://unavatar.io/x/beingsalluu" alt="" onerror="this.remove()"></span>@beingsalluu</a>
+      <a class="btn accent" href="#directory">Explore models →</a>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+  <section id="featured">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="label">02 / Start here</div><h2>Featured free picks</h2></div>
+      </div>
+      <div class="featured" id="featGrid"></div>
+    </div>
+  </section>
+
+  <section id="directory" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="label">03 / Interactive index</div><h2>Model directory</h2></div>
+      </div>
+      <div class="controls">
+        <label class="search">⌕<input id="q" type="search" placeholder="Search models, providers, uses…  (press / )" autocomplete="off"></label>
+        <div class="chips" id="cats"></div>
+        <div class="chips" id="access"></div>
+      </div>
+      <div class="showing" id="showing"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="guide" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="label">04 / Model guide</div><h2>How to use free AI</h2></div>
+      </div>
+      <div class="tabs chips" id="guideTabs">
+        <button class="chip" data-tab="pick" aria-pressed="true">Pick a model</button>
+        <button class="chip" data-tab="web" aria-pressed="false">Use in browser</button>
+        <button class="chip" data-tab="api" aria-pressed="false">Free API keys</button>
+        <button class="chip" data-tab="local" aria-pressed="false">Run locally</button>
+        <button class="chip" data-tab="image" aria-pressed="false">Image &amp; video</button>
+        <button class="chip" data-tab="gloss" aria-pressed="false">Glossary</button>
+      </div>
+
+      <div class="panel on" data-panel="pick">
+        <h3>Which model should I use?</h3>
+        <p>Match the job to the model. Start with a free web app; move to an API or local model when you need automation or privacy.</p>
+        <div class="tablewrap"><table>
+          <tr><th>You want to…</th><th>Try first</th><th>Then</th></tr>
+          <tr><td>Chat, write, research</td><td>Gemini · DeepSeek · Qwen Chat</td><td>Le Chat, Kimi, HuggingChat</td></tr>
+          <tr><td>Chat without filters</td><td>Venice (web) · Dolphin / Hermes via Ollama</td><td>Abliterated models from Hugging Face</td></tr>
+          <tr><td>Write code</td><td>OpenCode / Cline + a free API key · Copilot Free</td><td>Qwen3.8-27B, Devstral or gpt-oss-20b locally</td></tr>
+          <tr><td>Build an app on an API</td><td>Google AI Studio · Groq · OpenRouter <code>:free</code></td><td>NVIDIA NIM, GitHub Models, Cloudflare Workers AI</td></tr>
+          <tr><td>Best open model overall</td><td>Kimi K3 · GLM-5.3 · DeepSeek V4</td><td>Gemma 4 / gpt-oss for one GPU</td></tr>
+          <tr><td>Make images</td><td>Perchance · Adobe Firefly · Bing</td><td>Z-Image Turbo, HiDream, FLUX.2 klein in ComfyUI</td></tr>
+          <tr><td>Make video</td><td>Google Flow (50 credits/day) · Dreamina</td><td>Wan 2.2, LTX-2 (with audio), HunyuanVideo 1.5</td></tr>
+          <tr><td>Voice &amp; music</td><td>Suno free tier</td><td>Kokoro, Qwen3-TTS (cloning), Whisper</td></tr>
+          <tr><td>Deep research</td><td>NotebookLM · Perplexity</td><td>Open Deep Research (HF / LangChain)</td></tr>
+        </table></div>
+        <p class="note">Tip: "free" usually means a daily or monthly quota. Bookmark two or three options in each category so you can switch when one runs out.</p>
+      </div>
+
+      <div class="panel" data-panel="web">
+        <h3>Use a model in your browser</h3>
+        <p>The zero-setup way. Nothing to install.</p>
+        <div class="steps">
+          <div class="step"><b>STEP 01</b><p>Pick a card in the directory tagged <b>Web app</b>.</p></div>
+          <div class="step"><b>STEP 02</b><p>Click <b>Open</b> and sign in (some, like Perchance, need no account).</p></div>
+          <div class="step"><b>STEP 03</b><p>Write a clear prompt: role, task, format, length. Paste examples if you have them.</p></div>
+          <div class="step"><b>STEP 04</b><p>Hit a limit? Switch to the next model in the same category.</p></div>
+        </div>
+        <pre><button class="copy">Copy</button><code>You are an expert [ROLE].
+Task: [WHAT YOU WANT]
+Context: [BACKGROUND / PASTE DATA]
+Format: [bullet list / table / code block]
+Rules: be concise, ask me if anything is unclear.</code></pre>
+        <p class="note">Don't paste passwords, private keys or personal documents into any online AI.</p>
+      </div>
+
+      <div class="panel" data-panel="api">
+        <h3>Get a free API key</h3>
+        <p>Most free providers speak the OpenAI-compatible format, so one snippet works everywhere. Just change the base URL, key and model name.</p>
+        <div class="steps">
+          <div class="step"><b>STEP 01</b><p>Create a key at the provider: Google AI Studio, Groq, OpenRouter, Cerebras or Mistral.</p></div>
+          <div class="step"><b>STEP 02</b><p>Store it in an environment variable. Never commit it to GitHub.</p></div>
+          <div class="step"><b>STEP 03</b><p>Send a chat completions request like the one below.</p></div>
+        </div>
+        <div class="chips" id="apiTabs" style="margin-bottom:10px">
+          <button class="chip" data-api="openrouter" aria-pressed="true">OpenRouter (free models)</button>
+          <button class="chip" data-api="groq" aria-pressed="false">Groq</button>
+          <button class="chip" data-api="gemini" aria-pressed="false">Gemini</button>
+          <button class="chip" data-api="ollama" aria-pressed="false">Ollama (local)</button>
+        </div>
+        <pre><button class="copy">Copy</button><code id="apiCode"></code></pre>
+        <p class="note">Model names change often. Check the provider's model list for the exact current ID; on OpenRouter, free models end in <code>:free</code>.</p>
+      </div>
+
+      <div class="panel" data-panel="local">
+        <h3>Run models on your own PC</h3>
+        <p>Private, uncensored-friendly and free forever. Your GPU memory (VRAM) decides what fits.</p>
+        <div class="steps">
+          <div class="step"><b>STEP 01</b><p>Install <b>Ollama</b> (command line) or <b>LM Studio</b> (point-and-click).</p></div>
+          <div class="step"><b>STEP 02</b><p>Download a model sized for your hardware (table below). Q4 quantized versions are the sweet spot.</p></div>
+          <div class="step"><b>STEP 03</b><p>Chat in the app, or connect SillyTavern, Open WebUI or Continue to it.</p></div>
+        </div>
+        <pre><button class="copy">Copy</button><code># install from ollama.com, then:
+ollama run qwen3:8b          # general chat
+ollama run dolphin3          # uncensored-style chat
+ollama run qwen2.5-coder:7b  # coding
+ollama list                  # see what you have</code></pre>
+        <div class="tablewrap"><table>
+          <tr><th>Your VRAM / RAM</th><th>Model size (Q4)</th><th>Good for</th></tr>
+          <tr><td>No GPU, 16 GB RAM</td><td>1B – 4B</td><td>Simple chat, summaries (slow but works)</td></tr>
+          <tr><td>6 – 8 GB VRAM</td><td>7B – 9B</td><td>Solid everyday chat and coding help</td></tr>
+          <tr><td>12 – 16 GB VRAM</td><td>12B – 14B</td><td>Better reasoning, SDXL / FLUX images</td></tr>
+          <tr><td>24 GB VRAM</td><td>27B – 32B</td><td>Near-frontier chat, local video (Wan, LTX)</td></tr>
+          <tr><td>48 GB+ / Mac 64 GB+</td><td>70B and up</td><td>Big models, long context</td></tr>
+        </table></div>
+        <p class="note">Rule of thumb: a Q4 model needs roughly 0.6 GB of memory per billion parameters, plus some extra for context.</p>
+      </div>
+
+      <div class="panel" data-panel="image">
+        <h3>Images &amp; video, locally</h3>
+        <p>Open-weight image and video models run in ComfyUI or one-click launchers.</p>
+        <div class="steps">
+          <div class="step"><b>STEP 01</b><p>Install <b>ComfyUI</b> (desktop app) or use <b>Pinokio</b> for one-click installs of Forge, Fooocus, Wan and more.</p></div>
+          <div class="step"><b>STEP 02</b><p>Download a checkpoint from Hugging Face or Civitai (<code>.safetensors</code> only, avoid <code>.ckpt</code>/<code>.pt</code> from unknown uploaders).</p></div>
+          <div class="step"><b>STEP 03</b><p>Drop it in <code>ComfyUI/models/checkpoints</code>, load a template workflow, write a prompt, Queue.</p></div>
+          <div class="step"><b>STEP 04</b><p>Add LoRAs for styles and characters; upscale at the end.</p></div>
+        </div>
+        <p class="note">Always check each model's license and the platform's rules. Never generate sexual content of real people or anyone under 18. That is illegal almost everywhere.</p>
+      </div>
+
+      <div class="panel" data-panel="gloss">
+        <h3>Glossary</h3>
+        <p>The words you'll see on model pages.</p>
+        <div class="tablewrap"><table>
+          <tr><th>Term</th><th>Meaning</th></tr>
+          <tr><td>Open weights</td><td>The model files are downloadable; you can run them yourself.</td></tr>
+          <tr><td>Uncensored</td><td>Fine-tuned to refuse less. Quality varies; it doesn't make a model smarter.</td></tr>
+          <tr><td>Abliterated</td><td>A model with its "refusal direction" removed from the weights, without retraining.</td></tr>
+          <tr><td>Parameters (7B, 70B)</td><td>Model size in billions. Bigger is usually smarter and needs more memory.</td></tr>
+          <tr><td>Quantization (Q4, Q8)</td><td>Compressing weights to fewer bits. Q4 ≈ ¼ the size, small quality loss.</td></tr>
+          <tr><td>GGUF</td><td>File format used by Ollama, LM Studio and llama.cpp.</td></tr>
+          <tr><td>Context window</td><td>How much text the model can read at once (128K ≈ a 300-page book).</td></tr>
+          <tr><td>MoE</td><td>Mixture of Experts: a huge model that only uses part of itself per word, so it runs faster.</td></tr>
+          <tr><td>LoRA</td><td>A small add-on file that teaches an image model a style or character.</td></tr>
+          <tr><td>Rate limit</td><td>How many requests/tokens a free tier allows per minute or day.</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="updates" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="label">05 / Stay updated</div><h2>Where new free models drop</h2></div></div>
+      <div class="grid">
+        <article class="card"><div class="top"><span class="label">Hugging Face</span><span class="tag free">Live</span></div><h3>Trending models</h3><p>The fastest-rising open models across text, image, video and audio.</p><div class="row"><a class="btn primary" href="https://huggingface.co/models?sort=trending" target="_blank" rel="noopener">Open →</a></div></article>
+        <article class="card"><div class="top"><span class="label">Reddit</span><span class="tag free">Community</span></div><h3>r/LocalLLaMA</h3><p>Where local LLM releases, quants and benchmarks are discussed first.</p><div class="row"><a class="btn primary" href="https://www.reddit.com/r/LocalLLaMA/" target="_blank" rel="noopener">Open →</a></div></article>
+        <article class="card"><div class="top"><span class="label">Reddit</span><span class="tag free">Community</span></div><h3>r/StableDiffusion</h3><p>New image and video models, ComfyUI workflows and LoRAs.</p><div class="row"><a class="btn primary" href="https://www.reddit.com/r/StableDiffusion/" target="_blank" rel="noopener">Open →</a></div></article>
+        <article class="card"><div class="top"><span class="label">Tracker</span><span class="tag free">Live</span></div><h3>Free LLM API limits</h3><p>Independent tracker of free API tiers and their current limits.</p><div class="row"><a class="btn primary" href="https://freellm.today/" target="_blank" rel="noopener">Open →</a></div></article>
+        <article class="card"><div class="top"><span class="label">X</span><span class="tag free">Follow</span></div><h3>@wojakthedev</h3><p>New free models and tools as they drop.</p><div class="row"><a class="btn primary" href="https://x.com/wojakthedev" target="_blank" rel="noopener">Follow →</a></div></article>
+        <article class="card"><div class="top"><span class="label">X</span><span class="tag free">Follow</span></div><h3>@beingsalluu</h3><p>AI finds, guides and updates.</p><div class="row"><a class="btn primary" href="https://x.com/beingsalluu" target="_blank" rel="noopener">Follow →</a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="label">06 / FAQ</div><h2>Questions</h2></div></div>
+      <details><summary>Is everything here really free?</summary><div>Yes: every entry is free to use at some level: a free web app, a free API quota, free credits, or open weights you run yourself. Paid upgrades exist on many of them, but you never need one to start.</div></details>
+      <details><summary>What does "uncensored" mean here?</summary><div>Models or services that refuse far fewer requests than mainstream chatbots, usually community fine-tunes (Dolphin, Hermes) or abliterated models. You're still responsible for following the law and each provider's terms.</div></details>
+      <details><summary>Can free tiers and limits change?</summary><div>All the time. Providers adjust quotas, rename models and retire free plans. The links go straight to the source so you always see the current terms. Last researched: December 2026.</div></details>
+      <details><summary>Is running models locally safe?</summary><div>Use well-known apps (Ollama, LM Studio, ComfyUI) and download <code>.safetensors</code> / GGUF files from known publishers. Avoid pickle files (<code>.ckpt</code>, <code>.pt</code>, <code>.bin</code>) from unknown uploaders.</div></details>
+      <details><summary>Who made this?</summary><div>Curated by <a href="https://x.com/wojakthedev" target="_blank" rel="noopener">@wojakthedev</a> and <a href="https://x.com/beingsalluu" target="_blank" rel="noopener">@beingsalluu</a>. Follow both for new free models as they drop.</div></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Free AI · Curated by <a href="https://x.com/wojakthedev" target="_blank" rel="noopener">Wojak</a> &amp; <a href="https://x.com/beingsalluu" target="_blank" rel="noopener">Sallu</a></span>
+    <span>Not affiliated with any provider listed. Links go to official sites.</span>
+  </div>
+</footer>
+</div>
+
+<script>
+/* ======================= DATA ======================= */
+const CATS = {
+  uncensored:"Uncensored", text:"Text & Chat", api:"Free APIs", coding:"Coding", image:"Image", video:"Video", audio:"Audio", research:"Deep Research", tools:"Run Locally"
+};
+const ACCESS = { web:"Web app", api:"Free API", local:"Open weights" };
+
+const MODELS = [
+  // ---- Uncensored
+  {n:"Venice AI", by:"Venice", cat:"uncensored", acc:["web","api"], unc:true, d:"Private, uncensored chat and image generation in the browser. Free tier with daily limits.", lim:"Free daily prompts, no card", url:"https://venice.ai"},
+  {n:"Dolphin 3.0", by:"Cognitive Computations", cat:"uncensored", acc:["local"], unc:true, d:"The classic uncensored assistant fine-tune. Runs on Ollama with one command.", lim:"Open weights · ollama run dolphin3", url:"https://ollama.com/library/dolphin3"},
+  {n:"Hermes (Nous Research)", by:"Nous Research", cat:"uncensored", acc:["local","web"], unc:true, d:"Steerable, low-refusal models great for roleplay, agents and creative writing.", lim:"Open weights on Hugging Face", url:"https://huggingface.co/NousResearch"},
+  {n:"Abliterated models", by:"huihui-ai", cat:"uncensored", acc:["local"], unc:true, d:"Refusal-removed versions of popular models (Qwen, Llama, Gemma…). GGUF builds available.", lim:"Open weights · Hugging Face", url:"https://huggingface.co/huihui-ai"},
+  {n:"Perchance AI Chat", by:"Perchance", cat:"uncensored", acc:["web"], unc:true, d:"Character chat with no sign-up and very loose filters. Fully free.", lim:"Unlimited, no account", url:"https://perchance.org/ai-character-chat"},
+  {n:"SillyTavern", by:"Open source", cat:"uncensored", acc:["local"], unc:true, d:"Power-user chat frontend. Plug in Ollama, KoboldCpp or any free API for characters and roleplay.", lim:"Free & open source", url:"https://sillytavernai.com"},
+
+  // ---- Text & chat
+  {n:"Gemini", by:"Google", cat:"text", acc:["web","api"], feat:true, d:"Top-tier chat with huge context, file uploads and search. Free API keys from AI Studio.", lim:"Free web + free API quota", url:"https://aistudio.google.com"},
+  {n:"DeepSeek", by:"DeepSeek", cat:"text", acc:["web","api","local"], feat:true, d:"Strong reasoning and coding model. Free chat app; open weights on Hugging Face.", lim:"Free chat, open weights", url:"https://chat.deepseek.com"},
+  {n:"Qwen Chat", by:"Alibaba", cat:"text", acc:["web","local"], d:"Qwen models with web search, image and video generation in one free app.", lim:"Free chat, open weights", url:"https://chat.qwen.ai"},
+  {n:"Le Chat", by:"Mistral AI", cat:"text", acc:["web","api","local"], d:"Fast European assistant with free API experiment tier.", lim:"Free chat + free API tier", url:"https://chat.mistral.ai"},
+  {n:"Kimi", by:"Moonshot AI", cat:"text", acc:["web","local"], d:"Long-context assistant built on the open-weight Kimi K2 family.", lim:"Free chat", url:"https://www.kimi.com"},
+  {n:"GLM / Z.ai", by:"Zhipu", cat:"text", acc:["web","local"], d:"GLM models for chat, agents and coding, free in the browser.", lim:"Free chat, open weights", url:"https://chat.z.ai"},
+  {n:"HuggingChat", by:"Hugging Face", cat:"text", acc:["web"], d:"Try many open models (Llama, Qwen, DeepSeek…) in one free chat UI.", lim:"Free with HF account", url:"https://huggingface.co/chat"},
+  {n:"Cerebras Inference", by:"Cerebras", cat:"api", acc:["api"], d:"Extremely fast open models. Free tier vs trial credits varies by report; check the page.", lim:"Free tier / trial credits", url:"https://cloud.cerebras.ai"},
+
+  // ---- Coding
+  {n:"Gemini CLI", by:"Google", cat:"coding", acc:["api"], d:"Open-source coding agent in your terminal. The free Google sign-in ended June 2026; use it with a free AI Studio key.", lim:"Free with AI Studio API quota", url:"https://github.com/google-gemini/gemini-cli"},
+  {n:"GitHub Copilot Free", by:"GitHub", cat:"coding", acc:["web"], d:"Autocomplete and chat inside VS Code at no cost.", lim:"Monthly free completions & chats", url:"https://github.com/features/copilot"},
+  {n:"Qwen3-Coder", by:"Alibaba", cat:"coding", acc:["local","web"], d:"Open-weight agentic coding models. Small versions run on a gaming GPU.", lim:"Open weights", url:"https://huggingface.co/Qwen"},
+  {n:"Codestral", by:"Mistral AI", cat:"coding", acc:["api","local"], d:"Code completion model with fill-in-the-middle; free API key for IDE use.", lim:"Free API for personal use", url:"https://mistral.ai/news/codestral"},
+  {n:"Continue", by:"Open source", cat:"coding", acc:["local"], d:"Open-source Copilot alternative for VS Code / JetBrains. Connect Ollama or any free API.", lim:"Free & open source", url:"https://www.continue.dev"},
+  {n:"Cline", by:"Open source", cat:"coding", acc:["local"], d:"Autonomous coding agent in VS Code. Bring a free OpenRouter or Gemini key.", lim:"Free & open source", url:"https://cline.bot"},
+
+  // ---- Image
+  {n:"Perchance AI Image", by:"Perchance", cat:"image", acc:["web"], unc:true, feat:false, d:"Unlimited free image generation, no sign-up, minimal filters.", lim:"Unlimited, no account", url:"https://perchance.org/ai-text-to-image-generator"},
+  {n:"FLUX.1 [schnell]", by:"Black Forest Labs", cat:"image", acc:["local","web"], d:"Fast, high-quality open image model under Apache 2.0.", lim:"Open weights", url:"https://huggingface.co/black-forest-labs/FLUX.1-schnell"},
+  {n:"Chroma", by:"lodestones", cat:"image", acc:["local"], unc:true, d:"Open, uncensored FLUX-based image model, Apache 2.0.", lim:"Open weights", url:"https://huggingface.co/lodestones"},
+  {n:"Qwen-Image", by:"Alibaba", cat:"image", acc:["local","web"], d:"Open image generation and editing with excellent text rendering.", lim:"Open weights", url:"https://huggingface.co/Qwen"},
+  {n:"Civitai models", by:"Civitai", cat:"image", acc:["local"], unc:true, d:"The biggest library of community checkpoints and LoRAs (SDXL, Pony, Illustrious, FLUX).", lim:"Free downloads", url:"https://civitai.com/models"},
+  {n:"Bing Image Creator", by:"Microsoft", cat:"image", acc:["web"], d:"Free image generation with a Microsoft account.", lim:"Free daily boosts", url:"https://www.bing.com/images/create"},
+  {n:"Ideogram", by:"Ideogram", cat:"image", acc:["web"], d:"Great at typography, logos and posters. Free weekly credits.", lim:"Free credits", url:"https://ideogram.ai"},
+
+  // ---- Video
+  {n:"Wan 2.2", by:"Alibaba", cat:"video", acc:["local"], d:"Best all-round local video model, Apache 2.0. The 5B version fits an 8 GB GPU with offloading. ~5 s clips, no audio.", lim:"Open weights · Apache 2.0", url:"https://huggingface.co/Wan-AI"},
+  {n:"LTX-2", by:"Lightricks", cat:"video", acc:["local","web"], d:"Open video model with native audio + video in one pass. Free commercial use under $10M ARR.", lim:"Open weights", url:"https://huggingface.co/Lightricks"},
+  {n:"HunyuanVideo 1.5", by:"Tencent", cat:"video", acc:["local"], d:"Strong motion quality; runs in ~14 GB VRAM with offloading.", lim:"Open weights · Tencent license", url:"https://huggingface.co/tencent"},
+  {n:"Kandinsky", by:"Kandinsky Lab", cat:"video", acc:["local"], d:"MIT-licensed open video and image models, newer versions add synced audio.", lim:"Open weights · MIT", url:"https://huggingface.co/kandinskylab"},
+  {n:"Google Flow (Veo)", by:"Google", cat:"video", acc:["web"], d:"Veo video generation; free accounts get 50 credits a day (about five Lite clips).", lim:"50 free credits / day", url:"https://labs.google/flow"},
+  {n:"Dreamina", by:"CapCut", cat:"video", acc:["web"], d:"Image and video generation with a daily free credit refresh.", lim:"Free daily credits", url:"https://dreamina.capcut.com"},
+  {n:"PixVerse", by:"PixVerse", cat:"video", acc:["web"], d:"Fast stylised AI video with daily free credits.", lim:"Free daily credits", url:"https://pixverse.ai"},
+  {n:"Hailuo", by:"MiniMax", cat:"video", acc:["web"], d:"Cinematic text and image to video with free daily credits.", lim:"Free credits", url:"https://hailuoai.video"},
+  {n:"Kling", by:"Kuaishou", cat:"video", acc:["web"], d:"Realistic AI video; free daily credits on sign-in.", lim:"Free daily credits", url:"https://klingai.com"},
+  {n:"Meta AI", by:"Meta", cat:"video", acc:["web"], d:"Free image animation and video generation in the Meta AI app.", lim:"Free", url:"https://www.meta.ai"},
+
+  // ---- Audio
+  {n:"Whisper", by:"OpenAI", cat:"audio", acc:["local"], d:"Accurate open speech-to-text in 90+ languages.", lim:"Open weights", url:"https://github.com/openai/whisper"},
+  {n:"Kokoro TTS", by:"hexgrad", cat:"audio", acc:["local","web"], d:"Tiny, natural-sounding open text-to-speech. Runs even on CPU.", lim:"Open weights", url:"https://huggingface.co/hexgrad/Kokoro-82M"},
+  {n:"Suno", by:"Suno", cat:"audio", acc:["web"], d:"Full songs with vocals from a text prompt. Free daily credits.", lim:"Free daily credits", url:"https://suno.com"},
+  {n:"Stable Audio Open", by:"Stability AI", cat:"audio", acc:["local"], d:"Open model for sound effects and short music clips.", lim:"Open weights", url:"https://huggingface.co/stabilityai/stable-audio-open-1.0"},
+
+  // ---- Tools
+  {n:"Ollama", by:"Ollama", cat:"tools", acc:["local"], feat:false, d:"Run open models locally with one command. Built-in OpenAI-compatible API.", lim:"Free & open source", url:"https://ollama.com"},
+  {n:"LM Studio", by:"LM Studio", cat:"tools", acc:["local"], d:"Point-and-click app to download and chat with GGUF models.", lim:"Free", url:"https://lmstudio.ai"},
+  {n:"ComfyUI", by:"Comfy Org", cat:"tools", acc:["local"], d:"Node-based studio for image, video and audio models.", lim:"Free & open source", url:"https://www.comfy.org"},
+  {n:"Pinokio", by:"Pinokio", cat:"tools", acc:["local"], d:"One-click installer for dozens of local AI apps.", lim:"Free", url:"https://pinokio.co"},
+  {n:"KoboldCpp", by:"Open source", cat:"tools", acc:["local"], d:"Single-file runner for GGUF models, popular for storytelling.", lim:"Free & open source", url:"https://github.com/LostRuins/koboldcpp"},
+  {n:"Open WebUI", by:"Open source", cat:"tools", acc:["local"], d:"ChatGPT-style interface for Ollama and any OpenAI-compatible API.", lim:"Free & open source", url:"https://openwebui.com"},
+  {n:"llama.cpp", by:"ggml-org", cat:"tools", acc:["local"], d:"The engine behind most local AI. Runs GGUF models on CPU, GPU and Mac.", lim:"Free & open source", url:"https://github.com/ggml-org/llama.cpp"},
+
+  // ---- Uncensored (researched)
+  {n:"Unrestrictable", by:"Unrestrictable", cat:"uncensored", acc:["web","api"], unc:true, d:"Abliterated and uncensored models (DeepSeek and more) with no sign-up to try.", lim:"10 free turns / day, no account", url:"https://unrestrictable.ai"},
+  {n:"Uncensored Champions", by:"darkc0de (HF)", cat:"uncensored", acc:["local"], unc:true, d:"Hugging Face collection of the best uncensored models by size. The 24B middleweight fits 16 GB RAM at Q4_K_M.", lim:"Open weights", url:"https://huggingface.co/collections/darkc0de/uncensored-champions"},
+  {n:"Abliterated search", by:"Hugging Face", cat:"uncensored", acc:["local"], unc:true, d:"Live search of every abliterated model on Hugging Face, newest first.", lim:"Open weights", url:"https://huggingface.co/models?search=abliterated&sort=trending"},
+  {n:"Uncensored GGUF search", by:"Hugging Face", cat:"uncensored", acc:["local"], unc:true, d:"Ready-to-run uncensored GGUF builds for Ollama and LM Studio.", lim:"Open weights", url:"https://huggingface.co/models?search=uncensored%20gguf&sort=trending"},
+
+  // ---- Open-weight text frontier (researched, Nov–Dec 2026)
+  {n:"Kimi K3", by:"Moonshot AI", cat:"text", acc:["local","web","api"], d:"Ranked #1 open-weight model on several Nov 2026 leaderboards, strong at agents and reasoning.", lim:"Open weights · free chat on kimi.com", url:"https://huggingface.co/moonshotai"},
+  {n:"GLM-5.3", by:"Z.ai", cat:"text", acc:["local","web"], d:"Close #2 open model for reasoning and code. Free in Z.ai chat.", lim:"Open weights", url:"https://huggingface.co/zai-org"},
+  {n:"DeepSeek V4", by:"DeepSeek", cat:"text", acc:["local","api"], d:"V4 / V4.1 Flash tops some benchmark tables; MIT license, long context.", lim:"Open weights · MIT", url:"https://huggingface.co/deepseek-ai"},
+  {n:"Qwen 3.x family", by:"Alibaba", cat:"text", acc:["local"], d:"Every size from tiny to huge. Qwen3.8-27B is the go-to for a single 24 GB GPU.", lim:"Open weights · Apache 2.0", url:"https://huggingface.co/Qwen"},
+  {n:"Gemma 4", by:"Google", cat:"text", acc:["local"], d:"31B and 26B-A4B models that run on one GPU or a laptop.", lim:"Open weights", url:"https://huggingface.co/google"},
+  {n:"gpt-oss", by:"OpenAI", cat:"text", acc:["local","api"], d:"OpenAI's open models. 20B runs on a 16 GB laptop; 120B for bigger rigs. Apache 2.0.", lim:"Open weights · Apache 2.0", url:"https://huggingface.co/openai/gpt-oss-20b"},
+  {n:"MiMo", by:"Xiaomi", cat:"text", acc:["local"], d:"MiMo V2.x reasoning models, close behind the open-weight leaders.", lim:"Open weights", url:"https://huggingface.co/XiaomiMiMo"},
+  {n:"Mistral open models", by:"Mistral AI", cat:"text", acc:["local","api"], d:"Mistral Small, Large and Devstral weights, plus a free API experiment tier.", lim:"Open weights", url:"https://huggingface.co/mistralai"},
+
+  // ---- Free API providers (researched)
+  {n:"Google AI Studio", by:"Google", cat:"api", acc:["api"], d:"Free Gemini API keys, no card. The most generous big-model free tier.", lim:"Free rate-limited quota", url:"https://aistudio.google.com/apikey"},
+  {n:"OpenRouter :free", by:"OpenRouter", cat:"api", acc:["api"], d:"Dozens of free models behind one key. ~50 requests/day, 1,000/day after a $10 top-up.", lim:"20 req/min · 50/day", url:"https://openrouter.ai/models?max_price=0"},
+  {n:"Groq API", by:"Groq", cat:"api", acc:["api"], d:"Very fast Llama, gpt-oss, Qwen and Whisper. No card needed.", lim:"~30 req/min · ~1,000/day", url:"https://console.groq.com/keys"},
+  {n:"NVIDIA NIM", by:"NVIDIA", cat:"api", acc:["api"], d:"Hosted DeepSeek, Kimi, Qwen, Llama and more for free evaluation.", lim:"~40 req/min, evaluation use", url:"https://build.nvidia.com"},
+  {n:"GitHub Models", by:"GitHub", cat:"api", acc:["api"], d:"Free playground and API for GPT, Llama, DeepSeek and others with your GitHub account.", lim:"Free, rate-limited", url:"https://github.com/marketplace/models"},
+  {n:"Cloudflare Workers AI", by:"Cloudflare", cat:"api", acc:["api"], d:"20+ models on Cloudflare's edge with a daily free neuron budget.", lim:"~10K neurons / day free", url:"https://developers.cloudflare.com/workers-ai/"},
+  {n:"Mistral La Plateforme", by:"Mistral AI", cat:"api", acc:["api"], d:"Free experiment tier for all Mistral models including Codestral.", lim:"Free, rate-limited", url:"https://console.mistral.ai"},
+  {n:"Cohere", by:"Cohere", cat:"api", acc:["api"], d:"Free trial keys for Command models, embeddings and rerank.", lim:"Free trial key", url:"https://dashboard.cohere.com"},
+  {n:"HF Inference Providers", by:"Hugging Face", cat:"api", acc:["api"], d:"Call thousands of Hub models through one token with monthly free credits.", lim:"Monthly free credits", url:"https://huggingface.co/docs/inference-providers"},
+
+  // ---- Coding (researched)
+  {n:"OpenCode", by:"Open source", cat:"coding", acc:["local"], d:"Terminal coding agent, the closest open-source take on Claude Code. Works with free/local models.", lim:"Free & open source", url:"https://opencode.ai"},
+  {n:"Kilo Code", by:"Kilo", cat:"coding", acc:["local"], d:"MIT-licensed coding agent for VS Code and JetBrains.", lim:"Free & open source", url:"https://kilo.ai"},
+  {n:"Aider", by:"Open source", cat:"coding", acc:["local"], d:"Git-native pair programmer in your terminal, 100+ model providers.", lim:"Free · Apache 2.0", url:"https://aider.chat"},
+  {n:"OpenHands", by:"All Hands AI", cat:"coding", acc:["local"], d:"Self-hostable autonomous software engineering agent.", lim:"Free & open source", url:"https://github.com/All-Hands-AI/OpenHands"},
+  {n:"Goose", by:"Block", cat:"coding", acc:["local"], d:"Open-source on-machine agent that codes, runs commands and uses MCP tools.", lim:"Free & open source", url:"https://github.com/block/goose"},
+  {n:"Devstral", by:"Mistral AI", cat:"coding", acc:["local"], d:"Devstral Small 2 (24B, Apache 2.0): the usual local pick for agentic coding.", lim:"Open weights", url:"https://huggingface.co/mistralai"},
+
+  // ---- Image (researched)
+  {n:"Z-Image Turbo", by:"Tongyi-MAI", cat:"image", acc:["local"], d:"Most-recommended image model for consumer GPUs; int4 quant fits 6 GB VRAM. Apache 2.0.", lim:"Open weights", url:"https://huggingface.co/Tongyi-MAI"},
+  {n:"HiDream", by:"HiDream.ai", cat:"image", acc:["local"], d:"HiDream-O1-Image (8B, MIT) ranks at the top of the open-weight image arena.", lim:"Open weights · MIT", url:"https://huggingface.co/HiDream-ai"},
+  {n:"FLUX.2 [klein]", by:"Black Forest Labs", cat:"image", acc:["local"], d:"Small, fast 4B FLUX model under Apache 2.0.", lim:"Open weights", url:"https://huggingface.co/black-forest-labs"},
+  {n:"HunyuanImage 3.0", by:"Tencent", cat:"image", acc:["local"], d:"The largest open image model (80B). For big GPUs or cloud.", lim:"Open weights", url:"https://huggingface.co/tencent"},
+  {n:"Adobe Firefly", by:"Adobe", cat:"image", acc:["web"], d:"Free daily generations across image, video and audio.", lim:"Free daily generations", url:"https://firefly.adobe.com"},
+  {n:"HF trending: text-to-image", by:"Hugging Face", cat:"image", acc:["local"], d:"Always-current list of the hottest open image models.", lim:"Live list", url:"https://huggingface.co/models?pipeline_tag=text-to-image&sort=trending"},
+
+  // ---- Audio (researched)
+  {n:"Qwen3-TTS", by:"Alibaba", cat:"audio", acc:["local"], d:"Apache 2.0 text-to-speech with 3-second voice cloning.", lim:"Open weights", url:"https://huggingface.co/Qwen"},
+  {n:"Chatterbox", by:"Resemble AI", cat:"audio", acc:["local"], d:"MIT voice cloning from a 5–10 s clip, 23 languages. Note: marked retired in 2026, no further updates.", lim:"Open weights · MIT", url:"https://huggingface.co/ResembleAI"},
+  {n:"VibeVoice", by:"Microsoft", cat:"audio", acc:["local"], d:"Long multi-speaker audio, great for podcasts. Research use only.", lim:"Open weights · research", url:"https://huggingface.co/microsoft"},
+  {n:"Higgs Audio", by:"Boson AI", cat:"audio", acc:["local"], d:"100+ languages, expressive speech. Non-commercial license.", lim:"Open weights · non-commercial", url:"https://huggingface.co/bosonai"},
+  {n:"Groq Whisper API", by:"Groq", cat:"audio", acc:["api"], d:"whisper-large-v3 and v3-turbo speech-to-text on Groq's free tier.", lim:"Free rate-limited API", url:"https://console.groq.com/docs/speech-to-text"},
+
+  // ---- Deep research
+  {n:"Open Deep Research (HF)", by:"Hugging Face", cat:"research", acc:["local"], d:"Open replica of OpenAI Deep Research built on smolagents. Bring a free API key.", lim:"Free & open source", url:"https://huggingface.co/blog/open-deep-research"},
+  {n:"Open Deep Research (LangChain)", by:"LangChain", cat:"research", acc:["local"], d:"Configurable research agent: any LLM, Tavily search, MCP servers.", lim:"Free & open source", url:"https://github.com/langchain-ai/open_deep_research"},
+  {n:"deep-research", by:"dzhng", cat:"research", acc:["local"], d:"Minimal TypeScript agent that searches, scrapes and writes a report. MIT.", lim:"Free & open source", url:"https://github.com/dzhng/deep-research"},
+  {n:"NotebookLM", by:"Google", cat:"research", acc:["web"], d:"Upload sources, get grounded answers, study guides and audio overviews.", lim:"Free with Google account", url:"https://notebooklm.google.com"},
+  {n:"Perplexity", by:"Perplexity", cat:"research", acc:["web"], d:"Answer engine with citations and limited free deep research runs.", lim:"Free tier", url:"https://www.perplexity.ai"}
+];
+
+const FEATURED = [
+  {n:"OpenRouter :free", k:"Free API", d:"One key, dozens of free models: DeepSeek, Qwen, Llama and more. Perfect first API.", url:"https://openrouter.ai/models?max_price=0"},
+  {n:"Venice AI", k:"Uncensored", d:"Private, uncensored chat and images in the browser. No setup, free daily use.", url:"https://venice.ai"},
+  {n:"Ollama + Dolphin", k:"Local", d:"Install Ollama, run one command, and own a private uncensored model forever.", url:"https://ollama.com/library/dolphin3"},
+  {n:"Kimi K3", k:"Top open LLM", d:"The #1 open-weight model on several late-2026 leaderboards. Free chat, open weights.", url:"https://www.kimi.com"},
+  {n:"Z-Image Turbo", k:"Local image", d:"Pro-quality images on a 6–8 GB GPU. Apache 2.0, runs in ComfyUI.", url:"https://huggingface.co/Tongyi-MAI"},
+  {n:"Google Flow", k:"Free video", d:"Veo video with 50 free credits every day. No subscription needed.", url:"https://labs.google/flow"}
+];
+
+/* ======================= GATE ======================= */
+const KEY = "freeai_unlocked_v1";
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+};
+const gate = document.getElementById("gate");
+const unlockBtn = document.getElementById("unlock");
+const rows = [...document.querySelectorAll(".follow-row")];
+const followed = new Set();
+
+function openSite(){
+  document.body.classList.remove("locked");
+  gate.classList.add("hide");
+  setTimeout(()=>gate.remove(),400);
+}
+function refreshGate(){
+  const n = followed.size;
+  document.getElementById("prog").style.width = (n/rows.length*100)+"%";
+  if(n === rows.length){
+    unlockBtn.disabled = false;
+    unlockBtn.textContent = "✓ I've followed both, open site";
+    unlockBtn.classList.add("accent"); unlockBtn.classList.remove("primary");
+    document.getElementById("gateHint").textContent = "Thanks for the follow! 🙌";
+  } else {
+    unlockBtn.textContent = `🔒 Follow ${rows.length-n} more to unlock`;
+  }
+}
+if(store.get(KEY) === "1"){ openSite(); }
+rows.forEach(r=>{
+  r.querySelector("a").addEventListener("click",()=>{
+    // small delay so the follow tab opens first
+    setTimeout(()=>{
+      followed.add(r.dataset.user);
+      r.classList.add("done");
+      r.querySelector(".lbl").textContent = "Followed";
+      refreshGate();
+    },800);
+  });
+});
+unlockBtn.addEventListener("click",()=>{
+  if(followed.size < rows.length) return;
+  store.set(KEY,"1");
+  openSite();
+});
+refreshGate();
+
+/* ======================= SITE ======================= */
+const $ = s=>document.querySelector(s);
+document.getElementById("yr").textContent = new Date().getFullYear();
+$("#modelCount").textContent = MODELS.length+" MODELS";
+
+const freeApis = MODELS.filter(m=>m.acc.includes("api")).length;
+const local = MODELS.filter(m=>m.acc.includes("local")).length;
+const unc = MODELS.filter(m=>m.unc).length;
+$("#stats").innerHTML = [
+  ["Total listed",MODELS.length],["Uncensored",unc],["Free APIs",freeApis],["Open weights",local]
+].map(([l,v])=>`<div><span class="label">${l}</span><b>${v}</b></div>`).join("");
+
+const mqItems = ["Uncensored chat","Free API keys","Open weights","Coding agents","Image models","Video models","Curated by @wojakthedev","Curated by @beingsalluu"];
+$("#mq").innerHTML = [...mqItems,...mqItems].map(t=>`<span>${t}</span><span>///</span>`).join("");
+
+$("#featGrid").innerHTML = FEATURED.map((f,i)=>`
+  <div class="feat">
+    <span class="num">0${i+1}</span>
+    <span class="tag free" style="align-self:flex-start">${f.k}</span>
+    <h3>${f.n}</h3>
+    <p>${f.d}</p>
+    <a class="btn primary" href="${f.url}" target="_blank" rel="noopener">Open →</a>
+  </div>`).join("");
+
+let cat = "all", acc = "all", q = "";
+function chipsHTML(map, active, counts, attr){
+  return Object.entries(map).map(([k,v])=>`<button class="chip" data-${attr}="${k}" aria-pressed="${k===active}">${v}${counts?` <span>${counts[k]}</span>`:""}</button>`).join("");
+}
+function renderChips(){
+  const cc = {all:MODELS.length}; Object.keys(CATS).forEach(k=>cc[k]=MODELS.filter(m=>m.cat===k).length);
+  $("#cats").innerHTML = chipsHTML({all:"All",...CATS}, cat, cc, "cat");
+  const ac = {all:MODELS.length}; Object.keys(ACCESS).forEach(k=>ac[k]=MODELS.filter(m=>m.acc.includes(k)).length);
+  $("#access").innerHTML = chipsHTML({all:"Any access",...ACCESS}, acc, ac, "acc");
+}
+function render(){
+  const terms = q.toLowerCase().trim();
+  const list = MODELS.filter(m=>
+    (cat==="all"||m.cat===cat) && (acc==="all"||m.acc.includes(acc)) &&
+    (!terms || [m.n,m.by,m.d,CATS[m.cat],m.lim].join(" ").toLowerCase().includes(terms))
+  );
+  $("#showing").textContent = `SHOWING ${list.length} OF ${MODELS.length}`;
+  $("#grid").innerHTML = list.length ? list.map(m=>`
+    <article class="card">
+      <div class="top"><span class="label">${m.by}</span><span class="tag ${m.unc?"uncensored":"free"}">${m.unc?"Uncensored":"Free"}</span></div>
+      <h3>${m.n}</h3>
+      <p>${m.d}</p>
+      <div class="meta"><span class="tag">${CATS[m.cat]}</span>${m.acc.map(a=>`<span class="tag">${ACCESS[a]}</span>`).join("")}</div>
+      <div class="limit">${m.lim}</div>
+      <div class="row">
+        <a class="btn primary" href="${m.url}" target="_blank" rel="noopener">Open →</a>
+        <a class="btn" href="#guide" data-guide="${m.acc.includes("local")&&!m.acc.includes("web")?(m.cat==="image"||m.cat==="video"?"image":"local"):(m.acc.includes("api")&&!m.acc.includes("web")?"api":"web")}">Guide</a>
+      </div>
+    </article>`).join("") : `<div class="empty">No models match. Try another search.</div>`;
+}
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]"); if(!b)return; cat=b.dataset.cat; renderChips(); render();});
+$("#access").addEventListener("click",e=>{const b=e.target.closest("[data-acc]"); if(!b)return; acc=b.dataset.acc; renderChips(); render();});
+$("#q").addEventListener("input",e=>{q=e.target.value; render();});
+document.addEventListener("keydown",e=>{ if(e.key==="/" && document.activeElement.tagName!=="INPUT" && !document.body.classList.contains("locked")){e.preventDefault(); $("#q").focus();}});
+renderChips(); render();
+
+/* guide tabs */
+function showTab(t){
+  document.querySelectorAll("#guideTabs .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.tab===t));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.dataset.panel===t));
+}
+$("#guideTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]"); if(b) showTab(b.dataset.tab);});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-guide]"); if(b) showTab(b.dataset.guide);});
+
+const API = {
+openrouter:`# replace MODEL_ID with any free model from openrouter.ai/models (IDs end in :free)
+curl https://openrouter.ai/api/v1/chat/completions \\
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "MODEL_ID:free",
+    "messages": [{"role": "user", "content": "Hello from Free AI!"}]
+  }'`,
+groq:`curl https://api.groq.com/openai/v1/chat/completions \\
+  -H "Authorization: Bearer $GROQ_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "openai/gpt-oss-20b",
+    "messages": [{"role": "user", "content": "Hello from Free AI!"}]
+  }'`,
+gemini:`curl "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" \\
+  -H "Authorization: Bearer $GEMINI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "gemini-flash-latest",
+    "messages": [{"role": "user", "content": "Hello from Free AI!"}]
+  }'`,
+ollama:`# runs on your PC, no key needed
+curl http://localhost:11434/v1/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "dolphin3",
+    "messages": [{"role": "user", "content": "Hello from Free AI!"}]
+  }'`
+};
+function showApi(k){
+  $("#apiCode").textContent = API[k];
+  document.querySelectorAll("#apiTabs .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.api===k));
+}
+$("#apiTabs").addEventListener("click",e=>{const b=e.target.closest("[data-api]"); if(b) showApi(b.dataset.api);});
+showApi("openrouter");
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".copy"); if(!b) return;
+  const txt=b.parentElement.querySelector("code").textContent;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied!";setTimeout(()=>b.textContent="Copy",1200)}).catch(()=>{b.textContent="Select & copy";});
+});
+
+/* theme */
+const root=document.documentElement;
+const saved=store.get("freeai_theme"); if(saved) root.dataset.theme=saved;
+$("#themeBtn").addEventListener("click",()=>{
+  const dark = root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark"; store.set("freeai_theme",root.dataset.theme);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f0e8;--ink:#141412;--surface:#fbfaf6;--surface2:#ece8de;--muted:#6d695f;--accent:#ff5b1f;--ok:#2f9e5b;--line:rgba(20,20,18,.13);--dline:rgba(244,241,234,.14);--soft:#cfc9bc;
+--display:"Instrument Serif",Georgia,serif;--font:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:var(--font);-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.inner{position:absolute;inset:0}
+.ink{background:var(--ink);color:var(--paper)}
+.paper{background:var(--paper);color:var(--ink)}
+.serif{font-family:var(--display);font-weight:400;letter-spacing:-.015em}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:17px}
+.mask{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .05em .22em;margin:0 -.05em -.22em}
+.mask>span{display:inline-block;will-change:transform}
+.abs{position:absolute}
+em{font-style:italic}
+#grain{position:absolute;left:-200px;top:-200px;width:2320px;height:1480px;pointer-events:none;opacity:.075;z-index:50;
+background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#edge{position:absolute;background:var(--accent);z-index:40;display:none}
+#hud{position:absolute;inset:0;z-index:45;pointer-events:none;font-family:var(--mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase}
+#hud .h{position:absolute;display:flex;align-items:center;gap:12px}
+#hud .tl{left:64px;top:52px}#hud .tr{right:64px;top:52px}#hud .bl{left:64px;bottom:50px}#hud .br{right:64px;bottom:50px}
+#hud .dotm{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+#ticks{display:flex;gap:6px}#ticks i{display:block;width:26px;height:3px;border-radius:2px;background:currentColor;opacity:.25}
+
+/* s1 */
+#s1 .wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#s1 .l1{font-size:150px;line-height:1.05}
+#s1 .price{position:relative;display:inline-block}
+#s1line{position:absolute;left:-2%;width:104%;top:52%;height:12px;background:var(--accent);transform-origin:left;transform:scaleX(0);border-radius:6px}
+#s1 .l2{font-size:330px;line-height:.9;color:var(--accent);margin-top:20px}
+
+/* s2 */
+#s2logo{left:810px;top:390px;width:300px;height:300px}
+#s2logo svg{position:absolute;inset:0;width:300px;height:300px}
+#s2pulse{position:absolute;inset:0;border-radius:70px;border:4px solid var(--accent);opacity:0}
+#s2title{left:0;right:0;top:500px;text-align:center;font-size:220px;line-height:1}
+#s2eb{left:0;right:0;top:770px;text-align:center;color:var(--muted);font-size:22px}
+
+/* s3 */
+#s3eb{left:140px;top:210px;color:var(--soft)}
+#s3num{left:120px;top:230px;font-size:430px;line-height:1}
+#s3lab{left:140px;top:690px;font-size:92px;line-height:1.02}
+#s3lab em{color:var(--accent)}
+#s3grid{left:1000px;top:200px;width:780px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.chip{height:200px;border-radius:22px;border:1.5px solid var(--dline);padding:24px 24px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#1b1b19}
+.chip .k{font-family:var(--mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.chip .v{font-family:var(--display);font-size:96px;line-height:1;align-self:flex-end}
+.chip.hot{background:var(--accent);border-color:var(--accent)}
+.chip.hot .k{color:#fff}
+
+/* s4 */
+#s4head{left:140px;top:110px;font-size:122px;line-height:1.05;white-space:nowrap}
+#s4head .w{margin-right:28px}
+#s4rows{left:-300px;top:345px;width:2600px;transform:rotate(-3deg);transform-origin:center}
+.row{position:relative;height:186px;margin-bottom:24px}
+.rowin{position:absolute;left:0;top:0;display:flex;gap:22px;white-space:nowrap}
+.card{flex:none;width:420px;height:186px;border-radius:22px;background:var(--surface);border:1.5px solid var(--line);padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 40px -28px rgba(30,25,15,.35)}
+.card .n{font-family:var(--display);font-size:50px;line-height:1;overflow:hidden;text-overflow:ellipsis}
+.card .b{font-family:var(--mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.tags{display:flex;gap:8px}
+.tag{font-size:15px;font-weight:500;padding:3px 11px;border-radius:7px;border:1.5px solid var(--line);color:var(--muted)}
+.tag.unc{color:var(--accent);border-color:rgba(255,91,31,.4)}
+
+/* s5 */
+#s5eb{left:140px;top:150px;color:var(--soft)}
+#s5word{left:118px;top:150px;font-size:340px;line-height:1.05;color:var(--accent);font-style:italic;white-space:nowrap}
+#s5sub{left:140px;top:545px;font-size:64px;color:var(--soft)}
+#s5cards{left:140px;top:705px;display:flex;gap:22px}
+.ucard{width:255px;height:240px;border-radius:22px;background:#1e1e1b;border:1.5px solid var(--dline);padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+.ucard .n{font-family:var(--display);font-size:38px;line-height:1.02}
+.ucard .b{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#97928a}
+.ucard .tag{align-self:flex-start;border-color:rgba(255,91,31,.45);color:var(--accent);font-size:14px}
+
+/* s6 */
+#s6eb{left:140px;top:290px;color:var(--muted)}
+#s6title{left:130px;top:330px;font-size:190px;line-height:.95}
+#s6title em{color:var(--accent)}
+#s6sub{left:140px;top:735px;width:720px;font-size:40px;line-height:1.25;color:var(--muted)}
+#s6panel{left:990px;top:180px;width:800px;border-radius:30px;background:var(--surface);border:1.5px solid var(--line);box-shadow:0 40px 80px -40px rgba(30,25,15,.35);padding:46px 48px}
+.prow{margin-bottom:34px}
+.prow .k{font-family:var(--mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.pills{display:flex;gap:12px;flex-wrap:wrap}
+.pill{height:64px;padding:0 26px;border-radius:999px;border:1.5px solid var(--line);font-size:25px;font-weight:500;display:flex;align-items:center;color:#3b3a35;background:var(--surface)}
+.pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.res{border-top:1.5px solid var(--line);padding-top:26px;display:flex;align-items:flex-end;gap:26px}
+#s6n{font-family:var(--display);font-size:170px;line-height:.85;min-width:210px}
+.res .t{font-size:30px;line-height:1.25;color:var(--muted);padding-bottom:12px}
+.res .t b{color:var(--ink);font-weight:600}
+.bar{margin-top:24px;height:14px;border-radius:9px;background:var(--surface2);overflow:hidden}
+#s6bar{height:100%;width:100%;background:var(--ink);border-radius:9px}
+#s6fit{margin-top:18px;font-family:var(--mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--ok)}
+#cursor{position:absolute;left:0;top:0;width:44px;height:44px;z-index:5}
+
+/* s7 */
+#s7title{left:130px;top:250px;font-size:200px;line-height:.95}
+#s7title em{color:var(--accent)}
+#s7sub{left:140px;top:705px;font-size:46px;color:var(--soft)}
+#s7list{left:1000px;top:185px;width:790px}
+.krow{height:118px;display:flex;align-items:center;gap:24px;border-bottom:1.5px solid var(--dline)}
+.krow .c{width:48px;height:48px;border-radius:50%;background:var(--ok);display:grid;place-items:center;flex:none}
+.krow .n{font-size:36px;font-weight:500;flex:1;white-space:nowrap}
+.krow .l{font-family:var(--mono);font-size:17px;letter-spacing:.06em;color:#97928a;white-space:nowrap}
+
+/* s8 */
+#s8logo{left:885px;top:170px;width:150px;height:150px}
+#s8logo svg{width:150px;height:150px}
+#s8url{left:0;right:0;top:360px;text-align:center;font-size:170px;line-height:1.1}
+#s8url .box{position:relative;display:inline-block}
+#s8url .ghost{visibility:hidden}
+#s8typed{position:absolute;left:0;top:0;white-space:nowrap}
+#s8caret{display:inline-block;width:6px;height:150px;background:var(--accent);vertical-align:-18px;margin-left:6px}
+#s8line{position:absolute;left:0;right:0;bottom:-6px;height:10px;border-radius:6px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+#s8tag{left:0;right:0;top:620px;text-align:center;font-size:62px;color:var(--muted)}
+#s8tag em{color:var(--ink)}
+#s8cred{left:0;right:0;top:780px;display:flex;justify-content:center;align-items:center;gap:26px;font-size:28px}
+.avs{display:flex}
+.av{position:relative;width:70px;height:70px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--display);font-size:36px;overflow:hidden;border:3px solid var(--paper)}
+.av+.av{margin-left:-18px}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tg{display:flex;align-items:center;gap:12px;height:64px;padding:0 28px;border-radius:999px;background:#229ED9;color:#fff;font-weight:500}
+.xb{display:flex;align-items:center;gap:12px;height:64px;padding:0 28px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:500}
+</style></head>
+<body><div id="stage">
+
+<!-- 1 hook -->
+<section class="scene ink" id="s1"><div class="inner"><div class="wrap" id="s1wrap">
+  <div class="l1 serif" id="s1l1"><span class="mask" id="s1c0"><span>Paying</span></span> <span class="mask" id="s1c1"><span class="price" id="s1price">$20 a month<i id="s1line"></i></span></span> <span class="mask" id="s1c2"><span>for AI?</span></span></div>
+  <div class="l2 serif" id="s1l2"><em>Stop.</em></div>
+</div></div></section>
+
+<!-- 2 logo -->
+<section class="scene paper" id="s2"><div class="inner">
+  <div class="abs" id="s2logo"><div id="s2pulse"></div>
+    <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#141412"/>
+      <circle cx="32" cy="32" r="17" fill="none" stroke="#f4f1ea" stroke-width="4"/>
+      <g id="s2dial"><g stroke="#f4f1ea" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M32 10.5v3M53.5 32h-3M32 53.5v-3M10.5 32h3"/></g>
+      <path d="M32 21v6" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round"/></g>
+      <circle id="s2dot" cx="32" cy="34" r="4.5" fill="#ff5b1f"/></svg>
+  </div>
+  <div class="abs serif" id="s2title"><span class="mask" id="s2w0"><span>Free</span></span> <span class="mask" id="s2w1"><span>AI</span></span> <span class="mask" id="s2w2"><span><em>Vault</em></span></span></div>
+  <div class="abs mono" id="s2eb">Every free AI model &nbsp;·&nbsp; one place</div>
+</div></section>
+
+<!-- 3 count -->
+<section class="scene ink" id="s3"><div class="inner">
+  <div class="abs mono" id="s3eb">The vault &nbsp;·&nbsp; updated Dec 2026</div>
+  <div class="abs serif" id="s3num">0</div>
+  <div class="abs serif" id="s3lab">free AI models.<br><em>Zero dollars.</em></div>
+  <div class="abs" id="s3grid"></div>
+</div></section>
+
+<!-- 4 cards -->
+<section class="scene paper" id="s4"><div class="inner">
+  <div class="abs serif" id="s4head"></div>
+  <div class="abs" id="s4rows"></div>
+</div></section>
+
+<!-- 5 uncensored -->
+<section class="scene ink" id="s5"><div class="inner">
+  <div class="abs mono" id="s5eb"><span id="s5n">0</span> uncensored picks inside</div>
+  <div class="abs serif" id="s5word"></div>
+  <div class="abs serif" id="s5sub">Models that don't lecture you.</div>
+  <div class="abs" id="s5cards"></div>
+</div></section>
+
+<!-- 6 can i run it -->
+<section class="scene paper" id="s6"><div class="inner">
+  <div class="abs mono" id="s6eb">Hardware filter</div>
+  <div class="abs serif" id="s6title"><span class="mask" id="s6t0"><span>Can I</span></span><br><span class="mask" id="s6t1"><span><em>run it?</em></span></span></div>
+  <div class="abs" id="s6sub">Pick your GPU and RAM.<br>See what actually runs on your PC.</div>
+  <div class="abs" id="s6panel">
+    <div class="prow"><div class="k">GPU VRAM</div><div class="pills" data-g="0"><div class="pill">4 GB</div><div class="pill">6 GB</div><div class="pill" id="pv">8 GB</div><div class="pill">12 GB</div><div class="pill">24 GB</div></div></div>
+    <div class="prow"><div class="k">System RAM</div><div class="pills"><div class="pill">8 GB</div><div class="pill" id="pr">16 GB</div><div class="pill">32 GB</div><div class="pill">64 GB</div></div></div>
+    <div class="prow"><div class="k">GPU</div><div class="pills"><div class="pill" id="pg">NVIDIA</div><div class="pill">AMD</div><div class="pill">Apple</div><div class="pill">CPU only</div></div></div>
+    <div class="res"><div id="s6n">__TOTAL__</div><div class="t">of <b>__TOTAL__</b> models<br>run on your machine</div></div>
+    <div class="bar"><div id="s6bar"></div></div>
+    <div id="s6fit">✓ fits 8 GB VRAM · 16 GB RAM · NVIDIA</div>
+  </div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2.5l15.5 9.2-6.8 1.5 3.9 7.2-3 1.6-3.9-7.3-5.2 4.6z" fill="#141412" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div></section>
+
+<!-- 7 api keys -->
+<section class="scene ink" id="s7"><div class="inner">
+  <div class="abs serif" id="s7title"><span class="mask" id="s7t0"><span>Free API</span></span><br><span class="mask" id="s7t1"><span><em>keys.</em></span></span></div>
+  <div class="abs serif" id="s7sub">Copy the key. Start building.</div>
+  <div class="abs" id="s7list"></div>
+</div></section>
+
+<!-- 8 outro -->
+<section class="scene paper" id="s8"><div class="inner">
+  <div class="abs" id="s8logo"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#141412"/>
+      <circle cx="32" cy="32" r="17" fill="none" stroke="#f4f1ea" stroke-width="4"/>
+      <g id="s8dial"><g stroke="#f4f1ea" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M32 10.5v3M53.5 32h-3M32 53.5v-3M10.5 32h3"/></g>
+      <path d="M32 21v6" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round"/></g>
+      <circle cx="32" cy="34" r="4.5" fill="#ff5b1f"/></svg></div>
+  <div class="abs serif" id="s8url"><span class="box"><span class="ghost">freeaivault.pages.dev</span><span id="s8typed"><span id="s8txt"></span><i id="s8caret"></i></span><i id="s8line"></i></span></div>
+  <div class="abs serif" id="s8tag">Every free AI model. <em>One place.</em></div>
+  <div class="abs" id="s8cred">
+    <div class="avs"><div class="av">W<img src="https://unavatar.io/x/wojakthedev" onerror="this.remove()"></div><div class="av">S<img src="https://unavatar.io/x/beingsalluu" onerror="this.remove()"></div></div>
+    <div class="xb"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.4 8.5L23 22h-6.8l-5.3-6.9L4.8 22H1.7l7.9-9L1.3 2h7l4.8 6.3zm-1.2 18h1.9L7.4 3.9H5.4z"/></svg>@wojakthedev &nbsp;·&nbsp; @beingsalluu</div>
+    <div class="tg"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3l-3.2 15.1c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1.1-1 .2-1.5l18.9-7.3c.9-.3 1.6.2 1.4 1.6z"/></svg>t.me/WojakDevAI</div>
+  </div>
+</div></section>
+
+<div id="edge"></div>
+<div id="hud">
+  <div class="h tl"><span class="dotm"></span>Free AI Vault</div>
+  <div class="h tr">freeaivault.pages.dev</div>
+  <div class="h bl"><span id="hudn">01 / 08</span><span id="ticks"></span></div>
+  <div class="h br">Free · Open · Uncensored</div>
+</div>
+<div id="grain"></div>
+</div>
+
+<script>
+const DATA = __DATA__;
+const DUR = 30;
+const S = [ // start, id, theme, wipe dir
+  [0,'s1','ink','b'],[3.0,'s2','paper','b'],[6.4,'s3','ink','r'],[10.2,'s4','paper','b'],
+  [13.8,'s5','ink','r'],[17.6,'s6','paper','b'],[21.8,'s7','ink','r'],[25.2,'s8','paper','b']];
+const TR = 0.5;
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
+const p = (t,a,b) => clamp((t-a)/(b-a));
+const eo = x => 1-Math.pow(1-x,3);
+const eo5 = x => 1-Math.pow(1-x,5);
+const eio = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+const back = x => { if(x<=0) return 0; const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const lerp = (a,b,q) => a+(b-a)*q;
+const tf = (el, s) => { el.style.transform = s; };
+const op = (el, o) => { el.style.opacity = o; };
+const maskIn = (id, q) => tf($(id).firstElementChild, `translateY(${(1-q)*108}%)`);
+
+function tagsHTML(m, cls='tag'){
+  return (m.acc||[]).map(a=>`<span class="${cls}">${a}</span>`).join('') + (m.unc && m.cat!=='uncensored' ? `<span class="${cls} unc">Uncensored</span>` : '');
+}
+let CUR = [[0,0],[0,0],[0,0]];
+function init(){
+  // ticks
+  $('ticks').innerHTML = S.map(()=>'<i></i>').join('');
+  // s3 chips
+  $('s3grid').innerHTML = DATA.cats.map(c=>`<div class="chip${c.hot?' hot':''}"><div class="k">${c.label}</div><div class="v" data-n="${c.n}">0</div></div>`).join('');
+  // s4 headline + rows
+  $('s4head').innerHTML = ['Chat.','Code.','Images.','Video.','Voice.'].map((w,i)=>`<span class="mask w" id="s4w${i}"><span>${w}</span></span>`).join('');
+  $('s4rows').innerHTML = DATA.rows.map((r,ri)=>`<div class="row" id="s4r${ri}"><div class="rowin">${r.concat(r).map(m=>`<div class="card"><div><div class="n">${m.n}</div><div class="b">${m.by}</div></div><div class="tags">${tagsHTML(m)}</div></div>`).join('')}</div></div>`).join('');
+  // s5
+  $('s5word').innerHTML = 'Uncensored.'.split('').map((c,i)=>`<span class="mask" id="s5c${i}"><span>${c}</span></span>`).join('');
+  $('s5cards').innerHTML = DATA.unc.map(m=>`<div class="ucard"><span class="tag">Uncensored</span><div><div class="n">${m.n}</div><div class="b" style="margin-top:10px">${m.by}</div></div></div>`).join('');
+  // s7
+  $('s7list').innerHTML = DATA.api.map(m=>`<div class="krow"><div class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="n">${m.n}</div><div class="l">${m.lim}</div></div>`).join('');
+  // cursor targets (measure with s6 fully in)
+  seek(S[5][0]+3.6);
+  const st = $('stage').getBoundingClientRect();
+  CUR = ['pv','pr','pg'].map(id=>{ const r=$(id).getBoundingClientRect(); return [r.left-st.left+r.width*0.55, r.top-st.top+r.height*0.6]; });
+  seek(0);
+  return true;
+}
+
+function seek(t){
+  // which scenes are visible
+  let top = 0;
+  S.forEach((s,i)=>{ if (t >= s[0]) top = i; });
+  S.forEach((s,i)=>{
+    const el = $(s[1]);
+    const next = S[i+1];
+    const vis = t >= s[0] && (!next || t < next[0] + TR);
+    el.style.visibility = vis ? 'visible' : 'hidden';
+    if (!vis) return;
+    const q = i===0 ? 1 : eio(p(t, s[0], s[0]+TR));
+    el.style.clipPath = s[3]==='b' ? `inset(${(1-q)*100}% 0 0 0)` : `inset(0 0 0 ${(1-q)*100}%)`;
+    const inner = el.firstElementChild;
+    tf(inner, s[3]==='b' ? `translateY(${(1-q)*90}px)` : `translateX(${(1-q)*120}px)`);
+    SC[s[1]](t - s[0], t);
+  });
+  // wipe edge
+  const cur = S[top], qe = top===0 ? 1 : eio(p(t, cur[0], cur[0]+TR)), edge = $('edge');
+  if (qe > 0 && qe < 1) {
+    edge.style.display = 'block';
+    if (cur[3]==='b') Object.assign(edge.style, {left:'0px', width:'1920px', height:'14px', top:((1-qe)*1080-7)+'px'});
+    else Object.assign(edge.style, {top:'0px', height:'1080px', width:'14px', left:((1-qe)*1920-7)+'px'});
+  } else edge.style.display = 'none';
+  // hud
+  const theme = qe < 0.5 && top>0 ? S[top-1][2] : cur[2];
+  const hud = $('hud');
+  hud.style.color = theme==="ink" ? "rgba(243,240,232,.62)" : "rgba(20,20,18,.55)";
+  hud.style.opacity = p(t, .4, 1) * (qe > 0 && qe < 1 ? 1 - Math.sin(Math.PI*qe) : 1);
+  hud.querySelector('.tr').style.opacity = 1 - p(t, S[7][0], S[7][0]+0.5);
+  $('hudn').textContent = String(top+1).padStart(2,'0') + ' / 08';
+  [...$('ticks').children].forEach((k,i)=>{ k.style.opacity = i<=top ? (i===top ? 1 : .55) : .2; k.style.background = i===top ? 'var(--accent)' : 'currentColor'; });
+  // grain jitter
+  const f = Math.floor(t*30);
+  tf($('grain'), `translate(${(f*73)%160}px, ${(f*131)%160}px)`);
+}
+
+const SC = {
+  s1(lt){
+    [0,1,2].forEach(i => maskIn('s1c'+i, eo(p(lt, .15+i*.16, .7+i*.16))));
+    const ls = eio(p(lt, 1.2, 1.55));
+    tf($('s1line'), `scaleX(${ls})`);
+    $('s1price').style.color = ls > .5 ? '#7a766c' : '';
+    const q = p(lt, 1.65, 2.05);
+    tf($('s1l2'), `scale(${1.6 - .6*back(q)})`); op($('s1l2'), clamp(q*3));
+    tf($('s1l1'), `translateY(${-24*eo(q)}px)`);
+    tf($('s1wrap'), `scale(${1 + lt*.014})`);
+  },
+  s2(lt){
+    const a = eo(p(lt, .25, .85)), m = eio(p(lt, 1.5, 2.1));
+    tf($('s2logo'), `translateY(${-205*m}px) scale(${(.45+.55*a)*(1-.38*m)})`); op($('s2logo'), clamp(a*2));
+    $('s2dial').setAttribute('transform', `rotate(${-260*(1-eio(p(lt, .25, 1.3)))} 32 32)`);
+    const d = back(p(lt, 1.2, 1.5));
+    $('s2dot').setAttribute('transform', `translate(32 34) scale(${d}) translate(-32 -34)`);
+    const pq = p(lt, 1.28, 2.0);
+    tf($('s2pulse'), `scale(${1 + pq*0.9})`); op($('s2pulse'), pq>0 ? (1-pq)*.9 : 0);
+    [0,1,2].forEach(i => maskIn('s2w'+i, eo5(p(lt, 1.72+i*.11, 2.3+i*.11))));
+    const e = eo(p(lt, 2.35, 2.9));
+    op($('s2eb'), e); tf($('s2eb'), `translateY(${(1-e)*20}px)`); $('s2eb').style.letterSpacing = (0.3 - .16*e) + 'em';
+  },
+  s3(lt){
+    const nq = eo(p(lt, .35, 2.0));
+    $('s3num').textContent = Math.round(DATA.total*nq);
+    const lq = eo(p(lt, 1.0, 1.5)); op($('s3lab'), lq); tf($('s3lab'), `translateY(${(1-lq)*30}px)`);
+    op($('s3eb'), eo(p(lt, .4, .9)));
+    tf($('s3grid'), `translateX(${-lt*7}px)`);
+    [...$('s3grid').children].forEach((c,i)=>{
+      const q = p(lt, .6+i*.08, 1.1+i*.08);
+      tf(c, `translateY(${(1-eo(q))*50}px) scale(${.75+.25*back(q)})`); op(c, clamp(q*2.5));
+      const v = c.querySelector('.v'); v.textContent = Math.round(+v.dataset.n * eo(p(lt, .7+i*.08, 1.6+i*.08)));
+    });
+  },
+  s4(lt){
+    [0,1,2,3,4].forEach(i => {
+      maskIn('s4w'+i, eo5(p(lt, .3+i*.09, .85+i*.09)));
+      const hl = lt > 1.05+i*.36 && lt < 1.41+i*.36;
+      const w = $('s4w'+i).firstElementChild;
+      w.style.color = hl ? 'var(--accent)' : ''; w.style.fontStyle = hl ? 'italic' : '';
+    });
+    DATA.rows.forEach((r,ri)=>{
+      const row = $('s4r'+ri), q = eo(p(lt, .25+ri*.12, .95+ri*.12));
+      tf(row, `translateY(${(1-q)*160}px)`); op(row, clamp(q*1.5));
+      const dir = ri%2 ? 1 : -1;
+      tf(row.firstElementChild, `translateX(${(dir<0 ? -60 : -1500) + dir*lt*150}px)`);
+    });
+  },
+  s5(lt, t){
+    const n = 'Uncensored.'.length;
+    for (let i=0;i<n;i++) maskIn('s5c'+i, eo5(p(lt, .3+i*.04, .85+i*.04)));
+    const eb = eo(p(lt, .25, .7)); op($('s5eb'), eb);
+    $('s5n').textContent = Math.round(DATA.uncTotal * eo(p(lt, .3, 1.4)));
+    const sq = eo(p(lt, .95, 1.4)); op($('s5sub'), sq); tf($('s5sub'), `translateY(${(1-sq)*24}px)`);
+    tf($('s5word'), `translateY(42px) translateX(${-lt*10}px)`);
+    [...$('s5cards').children].forEach((c,i)=>{
+      const q = eo(p(lt, 1.15+i*.09, 1.7+i*.09));
+      tf(c, `translateY(${(1-q)*90}px)`); op(c, q);
+    });
+  },
+  s6(lt){
+    maskIn('s6t0', eo5(p(lt, .3, .85))); maskIn('s6t1', eo5(p(lt, .42, .97)));
+    const eb = eo(p(lt, .3, .7)); op($('s6eb'), eb);
+    const sq = eo(p(lt, .8, 1.2)); op($('s6sub'), sq); tf($('s6sub'), `translateY(${(1-sq)*20}px)`);
+    const pq = eo(p(lt, .3, .9)); tf($('s6panel'), `translateX(${(1-pq)*140}px)`); op($('s6panel'), pq);
+    // cursor path
+    const K = [[0.95,[1960,1120]],[1.45,CUR[0]],[1.65,CUR[0]],[2.1,CUR[1]],[2.3,CUR[1]],[2.75,CUR[2]],[4.3,CUR[2]]];
+    let pos = K[0][1];
+    for (let i=0;i<K.length-1;i++){ if (lt>=K[i][0]) { const q = eio(p(lt, K[i][0], K[i+1][0])); pos = [lerp(K[i][1][0],K[i+1][1][0],q), lerp(K[i][1][1],K[i+1][1][1],q)]; } }
+    const clicks = [1.5, 2.15, 2.8];
+    const press = clicks.some(c => lt>=c && lt<c+.12);
+    const cu = $('cursor'); tf(cu, `translate(${pos[0]}px, ${pos[1]}px) scale(${press?.82:1})`); op(cu, lt>0.95 ? 1 : 0);
+    const on = clicks.map(c => lt >= c+.06);
+    ['pv','pr','pg'].forEach((id,i)=> $(id).classList.toggle('on', on[i]));
+    const T = DATA.total, F = DATA.fit;
+    const a = eo(p(lt, 1.56, 1.95)), b = eo(p(lt, 2.21, 2.6)), c = eo(p(lt, 2.86, 3.25));
+    const n1 = Math.round(T - (T-F)*0.66), n2 = Math.round(T - (T-F)*0.86);
+    const n = Math.round(lerp(lerp(lerp(T, n1, a), n2, b), F, c));
+    $('s6n').textContent = n;
+    $('s6bar').style.width = (n/T*100) + '%';
+    $('s6bar').style.background = c > .99 ? 'var(--ok)' : 'var(--ink)';
+    const fq = eo(p(lt, 3.25, 3.6)); op($('s6fit'), fq); tf($('s6fit'), `translateY(${(1-fq)*10}px)`);
+  },
+  s7(lt){
+    maskIn('s7t0', eo5(p(lt, .3, .85))); maskIn('s7t1', eo5(p(lt, .42, .97)));
+    const sq = eo(p(lt, .9, 1.3)); op($('s7sub'), sq); tf($('s7sub'), `translateY(${(1-sq)*20}px)`);
+    [...$('s7list').children].forEach((r,i)=>{
+      const q = eo(p(lt, .45+i*.13, .95+i*.13));
+      tf(r, `translateX(${(1-q)*110}px)`); op(r, q);
+      tf(r.firstElementChild, `scale(${back(p(lt, .7+i*.13, 1.0+i*.13))})`);
+    });
+  },
+  s8(lt, t){
+    const lq = back(p(lt, .25, .65));
+    tf($('s8logo'), `scale(${lq})`);
+    $('s8dial').setAttribute('transform', `rotate(${-200*(1-eio(p(lt, .25, 1.0)))} 32 32)`);
+    const url = 'freeaivault.pages.dev';
+    const k = Math.floor(url.length * p(lt, .6, 1.75));
+    $('s8txt').textContent = url.slice(0, k);
+    const typing = lt >= .6 && lt < 1.75;
+    op($('s8caret'), lt < .45 ? 0 : (typing || Math.floor(t*2.4)%2===0 ? 1 : 0));
+    tf($('s8line'), `scaleX(${eio(p(lt, 1.85, 2.35))})`);
+    const tq = eo(p(lt, 2.05, 2.5)); op($('s8tag'), tq); tf($('s8tag'), `translateY(${(1-tq)*24}px)`);
+    const cq = eo(p(lt, 2.55, 3.0)); op($('s8cred'), cq); tf($('s8cred'), `translateY(${(1-cq)*24}px)`);
+  },
+};
+window.init = init; window.seek = seek; window.DUR = DUR;
+</script>
+</body></html>
