@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, ArrowUpRight, AudioLines, Check, BookOpen, Clapperboard, Code2, Command, Cpu, Flame, Home,
-  Boxes, Gauge, ImageIcon, Info, KeyRound, LayoutGrid, Menu, MessageSquare, Moon, Search, Sparkles, Sun, Telescope, X,
-} from "lucide-react";
+  Boxes, Gauge, ImageIcon, Info, KeyRound, LayoutGrid, Menu, MessageSquare, Moon, Search, Sparkles, Sun, Telescope, X, Bell } from "lucide-react";
 import { ACCESS, CATS, FEATURED, MODELS } from "./data.js";
 import { GPUS, HW, RAMS, VRAMS, fits, hwBadge } from "./hardware.js";
 import Gate, { CURATORS, CARD_FOLLOWS } from "./Gate.jsx";
@@ -102,6 +101,7 @@ function FollowCard() {
           </a>
         ))}
       </div>
+      <a className="fcard-btn bell" href="https://x.com/wojakthedev" target="_blank" rel="noopener"><Bell size={12} /> Turn on notifications</a>
       <a className="fcard-btn tg" href={TG_URL} target="_blank" rel="noopener"><TgIcon size={13} /> Join Telegram</a>
     </aside>
   );

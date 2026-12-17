@@ -495,3 +495,8 @@ details p { margin: -4px 0 14px; color: var(--muted); font-size: 13.5px; }
 
 .mrow-link{font-weight:600;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .mrow-link:hover{text-decoration-color:var(--fg)}
+
+/* notifications button under Follow */
+.fcard-btn.bell { border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); color: var(--fg); margin-bottom: 6px; }
+.bell-list { margin-top: 8px; }
+.bell-ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }

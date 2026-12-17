@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Lock, Unlock } from "lucide-react";
+import { Bell, Check, Lock, Unlock } from "lucide-react";
 import { Avatar, XIcon, TgIcon, TG_URL } from "./ui.jsx";
 
 export const CURATORS = [
@@ -48,6 +48,19 @@ export default function Gate({ onUnlock }) {
               </a>
             </div>
           ))}
+        </div>
+
+        <div className="follow-list bell-list">
+          <div className="follow-row">
+            <span className="bell-ic"><Bell size={19} /></span>
+            <div className="who">
+              <b>Notifications</b>
+              <span>Get every new drop first</span>
+            </div>
+            <a className="btn sm light" href="https://x.com/wojakthedev" target="_blank" rel="noopener">
+              <Bell size={14} /> Turn on
+            </a>
+          </div>
         </div>
 
         <div className="progress" aria-hidden="true">
